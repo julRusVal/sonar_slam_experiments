@@ -1,0 +1,26 @@
+id: evolo_sample_run
+description: >
+  Evolo USV surface run — Ouster lidar at 10 Hz, SBG IMU/GPS. Multi-publisher /tf_static bag.
+platform: surface_vessel
+modality: [lidar, imu, gps]
+
+bag_dir: evolo_sample_run
+outputs_dir: ros_output/evolo_sample_run
+
+playback:
+  use_sim_time: true
+  rate: 1.0
+  offset: 0
+  tf_static_keep_all: true
+
+topics:
+  imu: /imu/data
+  lidar: /evolo/sensors/lidar/points
+  odom: /footprint_odom
+
+stacks:
+  dufomap:
+    package: dufomap_ros
+    launch: dufomap_launch.py
+    args:
+      config: evolo_surface

@@ -1,0 +1,46 @@
+id: beckholmen_surface
+description: >
+  Beckholmen surface run — Waterlinked 3D sonar, SBG IMU/GPS, Nucleus DVL and altimeter.
+  Primary bag for state-estimation and sonar-mapping experiments.
+platform: surface_vessel
+modality: [sonar, imu, gps, dvl, baro]
+
+bag_dir: beckholmen_surface_with_target_images_fixed
+outputs_dir: ros_output/beckholmen_surface
+
+playback:
+  use_sim_time: true
+  rate: 1.0
+  offset: 0
+  tf_static_keep_all: false
+
+topics:
+  imu: /imu/data
+  gps: /imu/nav_sat_fix
+  odom: /imu/odometry
+  sonar_cloud: /sonar/point_cloud
+  sonar_depth_image: /sonar/depth_image
+  dvl_packets: /nucleus_node/bottom_track_packets
+  altimeter: /nucleus_node/altimeter_packets
+
+stacks:
+  gtsam:
+    package: hydrobatic_localization
+    launch: localize_beckholmen_bag.launch
+    args:
+      config_file: beckholmen.yaml
+      use_dvl_conversion: "true"
+      use_baro_conversion: "true"
+  ekf:
+    package: robot_localization_bringup
+    launch: robot_localization_bag.launch.py
+  dufomap:
+    package: dufomap_ros
+    launch: dufomap_launch.py
+    args:
+      config: drydock_surface
+  small_gicp_offline:
+    package: small_gicp_deployment
+    launch: offline_small_gicp.launch.py
+    args:
+      config_file: offline_beckholmen.yaml

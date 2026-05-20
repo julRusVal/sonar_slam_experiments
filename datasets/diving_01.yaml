@@ -1,0 +1,21 @@
+id: diving_01
+description: >
+  Underwater diving dataset (MoCap-style TF). Used for DUFOMap and mapping pipelines.
+platform: rov
+modality: [sonar, mocap]
+
+bag_dir: diving_01
+outputs_dir: ros_output/diving_01
+
+playback:
+  use_sim_time: true
+  rate: 1.0
+  offset: 0
+  tf_static_keep_all: false
+
+stacks:
+  dufomap:
+    package: dufomap_ros
+    launch: dufomap_launch.py
+    args:
+      config: mocap

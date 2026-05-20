@@ -1,0 +1,15 @@
+# ROS 2 / colcon (when building inside a workspace)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors
+.vscode/
+.idea/
+*~
