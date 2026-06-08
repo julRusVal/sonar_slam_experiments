@@ -2,6 +2,8 @@
 
 Paths resolve under **`SONAR_SLAM_DATA_ROOT`** (default `/root/dufomap_data`).
 
+To register a new bag, see **[ADDING_DATASETS.md](ADDING_DATASETS.md)**.
+
 ## beckholmen_surface
 
 | Field | Value |
@@ -35,6 +37,19 @@ Key topics: `/imu/data`, `/imu/nav_sat_fix`, `/imu/odometry`, `/sonar/point_clou
 | DUFOMap profile | `config:=mocap` |
 
 **Stacks:** `dufomap` only
+
+## best_brov
+
+| Field | Value |
+|-------|--------|
+| Platform | ROV (BROV) |
+| Bag | `best_brov_rosbag2_2025_12_14-09_56_06` |
+| Recorded | 2025-12-14 (~7.8 min) |
+| DUFOMap profile | `config:=best_brov` |
+
+**Stacks:** `dufomap` only
+
+Key topics: `/mavros/imu/data`, `/mavros/global_position/raw/fix`, `/saabmarine/dr/odom`, `/sonar/point_cloud`, `/sonar/depth_image`, `/sonar/intensity_image`.
 
 ## Aligning paths with legacy configs
 

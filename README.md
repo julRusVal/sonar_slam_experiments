@@ -66,12 +66,29 @@ ros2 launch sonar_slam_experiments replay.launch.py \
 | `launch/replay.launch.py` | `dataset` + `stack` → include the right package launch |
 | `resource/dataset_loader.py` | Path resolution (installed under `share/.../python/`) |
 | `docs/DATASETS.md` | Human-readable catalog |
+| `docs/ADDING_DATASETS.md` | Step-by-step guide for new manifests |
 
 ## Adding a dataset
 
-1. Copy `datasets/beckholmen_surface.yaml` → `datasets/my_run.yaml`.
-2. Set `id`, `bag_dir`, `outputs_dir`, `platform`, and `stacks` entries.
-3. Keep algorithm tuning in the owning package (`config/beckholmen.yaml`, `dufomap_ros/config/...`, etc.).
+See **[docs/ADDING_DATASETS.md](docs/ADDING_DATASETS.md)** for the full workflow (manifest, stacks, DUFOMap config, docs, verification).
+
+## State estimator topic interface
+
+The `hydrobatic_localization` state estimator subscribes to **generic, role-based topic names** (relative to the node's namespace). Launch files and dataset manifests use **remaps** to wire bag or hardware topics to these names.
+
+| Role | Default topic | Message type | Notes |
+|------|---------------|--------------|-------|
+| IMU | `imu` | `sensor_msgs/Imu` | Preintegrated every message |
+| DVL | `dvl` | `smarc_msgs/DVL` | Body-frame velocity |
+| GPS | `gps` | `sensor_msgs/NavSatFix` | Or use `gps_utm_topic` param for pre-converted UTM |
+| Pressure / depth | `pressure` | `sensor_msgs/FluidPressure` | Converted to depth internally; for surface vehicles use `surface_pressure_pub.py` |
+| Range (optional) | `range` | `sensor_msgs/Range` | Requires `use_range_factor:=true` |
+| Thrust vector (motion model) | `thrust_vector_cmd` | `sam_msgs/ThrusterAngles` | Only when `use_motion_model:=true` |
+| Thruster RPMs (motion model) | `thruster_rpms_cmd` | `sam_msgs/ThrusterRPMs` | Only when `use_motion_model:=true` |
+| LCG feedback (motion model) | `lcg_fb` | `smarc_msgs/PercentStamped` | Only when `use_motion_model:=true` |
+| VBS feedback (motion model) | `vbs_fb` | `smarc_msgs/PercentStamped` | Only when `use_motion_model:=true` |
+
+Bag topics that don't match these names are wired via remaps in the launch file (e.g. `imu` → `/imu/data`). Converter nodes bridge hardware-specific formats (e.g. `altimeter_to_pressure.py` converts Nucleus altimeter packets to `FluidPressure` on `pressure`).
 
 ## Stacks per dataset
 
@@ -80,6 +97,7 @@ ros2 launch sonar_slam_experiments replay.launch.py \
 | `beckholmen_surface` | yes | yes | yes (`drydock_surface`) | yes |
 | `evolo_sample_run` | — | — | yes (`evolo_surface`) | — |
 | `diving_01` | — | — | yes (`mocap`) | — |
+| `best_brov` | — | — | yes (`best_brov`) | — |
 
 See [docs/DATASETS.md](docs/DATASETS.md) for details.
 
