@@ -6,18 +6,24 @@ and report residuals for checking.
 
 Usage:
   - Edit the MODEL_POINTS and WORLD_POINTS arrays below (same order!)
-  - Run: python3 fit_similarity.py
+  - Run: python3 pc_geo_reference_transform.py
+  - With survey-local output:
+      python3 pc_geo_reference_transform.py --transform-to-survey
+      python3 pc_geo_reference_transform.py --transform-to-survey --survey-file my_survey.json
 
 Outputs:
   - scale s
   - rotation R
   - translation t
-  - 4x4 homogeneous matrix T
+  - 4x4 homogeneous matrix T  (model -> world)
   - per-point residuals and summary stats
+  - (optional) survey point and model -> survey transform
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import numpy as np
 from scipy.spatial.transform import Rotation as Rotation
 
@@ -147,7 +153,94 @@ def report_residuals(src: np.ndarray, dst: np.ndarray, s: float, R: np.ndarray, 
     print(f"  std  : {err.std(axis=0)}")
 
 
+def compute_survey_point(world_pts: np.ndarray) -> np.ndarray:
+    """Survey point = centroid of the world reference points."""
+    return world_pts.mean(axis=0)
+
+def save_geo_reference(
+    t: np.ndarray,
+    quat: np.ndarray,
+    scale: float,
+    n_points: int,
+    filepath: str,
+) -> None:
+    """Save the model->world transform to a JSON file."""
+    data = {
+        "description": "Model -> world similarity transform",
+        "translation": t.tolist(),
+        "quaternion_xyzw": quat.tolist(),
+        "scale": scale,
+        "n_points": n_points,
+    }
+    with open(filepath, "w") as f:
+        json.dump(data, f, indent=2)
+    print(f"\nGeo-reference saved to: {filepath}")
+
+def save_survey_point(survey_point: np.ndarray, filepath: str, n_points: int) -> None:
+    """Save survey point to a JSON file."""
+    data = {
+        "survey_point": survey_point.tolist(),
+        "description": "Centroid of world reference points",
+        "n_points": n_points,
+    }
+    with open(filepath, "w") as f:
+        json.dump(data, f, indent=2)
+    print(f"\nSurvey point saved to: {filepath}")
+
+
+def load_survey_point(filepath: str) -> np.ndarray:
+    """Load survey point from a JSON file."""
+    with open(filepath) as f:
+        data = json.load(f)
+    return np.array(data["survey_point"], dtype=np.float64)
+
+
+def make_world_to_survey_transform(survey_point: np.ndarray) -> np.ndarray:
+    """Build 4x4 transform from world frame to survey-local frame.
+
+    The survey frame has the same orientation as world but its origin
+    is at survey_point, so p_survey = p_world - survey_point.
+    """
+    T = np.eye(4, dtype=np.float64)
+    T[:3, 3] = -survey_point
+    return T
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Fit similarity transform (model -> world) and optionally "
+                    "compute a survey-local transform.",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--transform-to-survey",
+        action="store_true",
+        help="Compute survey point (centroid of world points) and output "
+             "the model -> survey transform.",
+    )
+    parser.add_argument(
+        "--survey-file",
+        type=str,
+        default="survey_point.json",
+        help="Path to save (or load) the survey point JSON file.",
+    )
+    parser.add_argument(
+        "--geo-ref-file",
+        type=str,
+        default="geo_reference.json",
+        help="Path to save the model->world transform JSON file.",
+    )
+    parser.add_argument(
+        "--no-rigid-comparison",
+        action="store_true",
+        help="Skip the rigid (s=1) comparison fit.",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+
     # Basic sanity checks
     if MODEL_POINTS.shape[0] != WORLD_POINTS.shape[0]:
         raise ValueError("MODEL_POINTS and WORLD_POINTS must have the same number of rows (same correspondences).")
@@ -164,7 +257,7 @@ def main() -> None:
 
     # Fit similarity transform
     s, R, t = umeyama_similarity(MODEL_POINTS, WORLD_POINTS, with_scale=True)
-    T = make_homogeneous(s, R, t)
+    T_world_from_model = make_homogeneous(s, R, t)
 
     # Print results
     np.set_printoptions(precision=10, suppress=False)
@@ -179,7 +272,7 @@ def main() -> None:
     print(t)
 
     print("\n4x4 homogeneous matrix T (upper-left is sR):")
-    print(T)
+    print(T_world_from_model)
 
     # Checks on rotation
     detR = np.linalg.det(R)
@@ -191,17 +284,41 @@ def main() -> None:
     # Residuals
     report_residuals(MODEL_POINTS, WORLD_POINTS, s, R, t)
 
+    save_geo_reference(t, quat, s, MODEL_POINTS.shape[0], args.geo_ref_file)
+
+    # Survey-local transform
+    if args.transform_to_survey:
+        survey_point = compute_survey_point(WORLD_POINTS)
+        print(f"\n=== Survey point (centroid of world points) ===")
+        print(f"  {survey_point}")
+
+        save_survey_point(survey_point, args.survey_file, MODEL_POINTS.shape[0])
+
+        T_survey_from_world = make_world_to_survey_transform(survey_point)
+        T_survey_from_model = T_survey_from_world @ T_world_from_model
+
+        print("\n=== Model -> survey transform ===")
+        print("4x4 homogeneous matrix (survey_from_model):")
+        print(T_survey_from_model)
+
+        # Show where model points land in survey-local coords
+        model_in_world = apply_transform(MODEL_POINTS, s, R, t)
+        model_in_survey = model_in_world - survey_point
+        print("\nModel points in survey-local coords:")
+        print(model_in_survey)
+
     # Optional: show what happens if you force s=1 (rigid fit)
-    s1, R1, t1 = umeyama_similarity(MODEL_POINTS, WORLD_POINTS, with_scale=False)
-    print("\n=== Rigid transform (forced s=1) for comparison ===")
-    print("\nRotation R (rigid):")
-    print(R1)
-    quat1 = rotation_matrix_to_quat(R1)
-    print("Quaternion (x, y, z, w) [rigid]:")
-    print(quat1)
-    print("\nTranslation t (rigid):")
-    print(t1)
-    report_residuals(MODEL_POINTS, WORLD_POINTS, s1, R1, t1)
+    if not args.no_rigid_comparison:
+        s1, R1, t1 = umeyama_similarity(MODEL_POINTS, WORLD_POINTS, with_scale=False)
+        print("\n=== Rigid transform (forced s=1) for comparison ===")
+        print("\nRotation R (rigid):")
+        print(R1)
+        quat1 = rotation_matrix_to_quat(R1)
+        print("Quaternion (x, y, z, w) [rigid]:")
+        print(quat1)
+        print("\nTranslation t (rigid):")
+        print(t1)
+        report_residuals(MODEL_POINTS, WORLD_POINTS, s1, R1, t1)
 
 
 if __name__ == "__main__":
