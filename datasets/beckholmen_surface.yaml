@@ -23,14 +23,14 @@ topics:
   dvl_packets: /nucleus_node/bottom_track_packets
   altimeter: /nucleus_node/altimeter_packets
 
+vehicle: frigate
+
 stacks:
   gtsam:
     package: hydrobatic_localization
-    launch: localize_beckholmen_bag.launch
+    launch: localize.launch.py
     args:
-      config_file: beckholmen.yaml
-      use_dvl_conversion: "true"
-      use_baro_conversion: "true"
+      vehicle: frigate
   ekf:
     package: robot_localization_bringup
     launch: robot_localization_bag.launch.py

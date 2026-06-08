@@ -1,0 +1,37 @@
+id: best_brov
+description: >
+  Best BROV run (2025-12-14) — Waterlinked 3D sonar, Mavros IMU/GPS, Saabmarine DVL
+  dead-reckoning odometry. Recorded rosbag2 under SONAR_SLAM_DATA_ROOT.
+platform: rov
+modality: [sonar, imu, gps, dvl]
+
+bag_dir: best_brov_rosbag2_2025_12_14-09_56_06
+outputs_dir: ros_output/best_brov
+
+playback:
+  use_sim_time: true
+  rate: 1.0
+  offset: 0
+  tf_static_keep_all: false
+
+topics:
+  imu: /mavros/imu/data
+  gps: /mavros/global_position/raw/fix
+  odom: /saabmarine/dr/odom
+  sonar_cloud: /sonar/point_cloud
+  sonar_depth_image: /sonar/depth_image
+  sonar_intensity_image: /sonar/intensity_image
+
+vehicle: saabmarine
+
+stacks:
+  gtsam:
+    package: hydrobatic_localization
+    launch: localize.launch.py
+    args:
+      vehicle: saabmarine
+  dufomap:
+    package: dufomap_ros
+    launch: dufomap_launch.py
+    args:
+      config: best_brov

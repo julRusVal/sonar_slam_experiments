@@ -69,6 +69,11 @@ def _launch_setup(context, *args, **kwargs):
     if playback.get("rate") is not None:
         launch_args["play_rate"] = str(playback["rate"])
 
+    # Forward the vehicle config if defined in the dataset manifest
+    vehicle = ds.get("vehicle")
+    if vehicle:
+        launch_args["vehicle"] = vehicle
+
     stack_args = stack_cfg.get("args") or {}
     for key, value in stack_args.items():
         launch_args[key] = str(value)
