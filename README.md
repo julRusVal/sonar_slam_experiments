@@ -11,10 +11,20 @@ Clone into your colcon workspace `src/` (sibling to other packages):
 ```bash
 cd ~/asv_ws/src
 git clone <your-remote-url> sonar_slam_experiments
+export SONAR_SLAM_DATA_ROOT=/path/to/bags   # rosbags + DUFOMap sessions
+# Place reference assets per reference_data/manifest.yaml (see docs/DATA_LAYOUT.md)
+python3 sonar_slam_experiments/scripts/analysis/check_reference_data.py
 cd ~/asv_ws
 colcon build --packages-select sonar_slam_experiments
 source install/setup.bash
 ```
+
+Analysis CLIs are typically run from the package source tree
+(`python3 scripts/analysis/... --config configs/...`). Installed ROS nodes
+(`angular_range_median_node`, `angular_range_correction_node`) work via
+`ros2 run sonar_slam_experiments <node>`.
+
+Optional Python packages (not in `package.xml`): `plotly`, `opencv-python`, `trimesh`.
 
 **Runtime dependencies** (separate repos / packages in the same workspace):
 
@@ -34,6 +44,10 @@ export SONAR_SLAM_DATA_ROOT=/root/dufomap_data   # default if unset
 ```
 
 Manifests use `bag_dir` / `outputs_dir` relative to that root (see `datasets/*.yaml`).
+
+Ground-truth meshes and analysis outputs use paths **relative to the package root**
+(`reference_data/`, `scripts/analysis/output/`). See **[docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md)**
+for the three-tier layout (tracked code, local gitignored assets, external bags).
 
 ## Quick start
 
@@ -63,10 +77,38 @@ ros2 launch sonar_slam_experiments replay.launch.py \
 | Path | Role |
 |------|------|
 | `datasets/` | Dataset id, bag/output paths, topics, per-stack launch hints |
+| `configs/` | Example analysis and extraction YAML configs |
+| `reference_data/` | GT manifests, transforms (large PCD/mesh assets are gitignored) |
 | `launch/replay.launch.py` | `dataset` + `stack` → include the right package launch |
 | `resource/dataset_loader.py` | Path resolution (installed under `share/.../python/`) |
+| `scripts/analysis/` | Offline GT coverage, distortion, and viz tools |
+| `docs/DATA_LAYOUT.md` | Data tiers, paths, and new-clone checklist |
 | `docs/DATASETS.md` | Human-readable catalog |
 | `docs/ADDING_DATASETS.md` | Step-by-step guide for new manifests |
+| `docs/GT_COVERAGE.md` | GT sensor coverage analysis (frustum / LoS metrics) |
+| `docs/SENSOR_DISTORTION.md` | Sensor distortion pipeline and bias LUT |
+
+## GT sensor coverage
+
+Measure how much of a ground-truth point cloud was observable along a saved
+DUFOMap trajectory (FOV + range). See **[docs/GT_COVERAGE.md](docs/GT_COVERAGE.md)** for
+usage, coordinate frames, and the Beckholmen example config.
+
+```bash
+python3 scripts/analysis/compute_gt_sensor_coverage.py \
+  --config configs/analysis_coverage_beckholmen.yaml --mode frustum
+```
+
+## Sensor distortion
+
+Estimate per-beam range bias from paired measured vs GT range images; export a
+bias LUT and optional comparison HTML. See
+**[docs/SENSOR_DISTORTION.md](docs/SENSOR_DISTORTION.md)**.
+
+```bash
+python3 scripts/analysis/compute_sensor_distortion.py \
+  --config configs/analysis_distortion_beckholmen.yaml --viz-html
+```
 
 ## Adding a dataset
 
@@ -96,7 +138,7 @@ Bag topics that don't match these names are wired via remaps in the launch file 
 |---------|---------|-------|-----------|----------------------|
 | `beckholmen_surface` | yes | yes | yes (`drydock_surface`) | yes |
 | `evolo_sample_run` | — | — | yes (`evolo_surface`) | — |
-| `diving_01` | — | — | yes (`mocap`) | — |
+| `diving_01` | — | — | yes (`saabmarine_mocap`) | — |
 | `best_brov` | — | — | yes (`best_brov`) | — |
 
 See [docs/DATASETS.md](docs/DATASETS.md) for details.
