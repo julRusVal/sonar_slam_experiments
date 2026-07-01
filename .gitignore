@@ -13,3 +13,19 @@ __pycache__/
 .vscode/
 .idea/
 *~
+
+# In-repo experiment outputs (README and .gitkeep stay tracked)
+scripts/analysis/output/*
+!scripts/analysis/output/README.md
+!scripts/analysis/output/.gitkeep
+
+# Reference assets (manifests + small transforms remain tracked)
+reference_data/**/*.pcd
+reference_data/**/*.obj
+reference_data/**/*.mtl
+reference_data/**/*.jpg
+reference_data/**/*.png
+reference_data/dataset_clouds/
+
+# Optional local scratch at repo root
+data/
