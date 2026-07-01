@@ -3,11 +3,12 @@ project(sonar_slam_experiments)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY datasets launch docs
+install(DIRECTORY datasets launch docs configs
   DESTINATION share/${PROJECT_NAME}
 )
 
 install(PROGRAMS scripts/filtering/angular_range_median_node.py
+                  scripts/analysis/compute_gt_sensor_coverage.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

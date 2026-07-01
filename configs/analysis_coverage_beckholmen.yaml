@@ -1,0 +1,29 @@
+# GT sensor coverage — Beckholmen surface DUFOMap session
+#
+# Usage:
+#   python3 scripts/analysis/compute_gt_sensor_coverage.py --config configs/coverage_beckholmen.yaml
+
+session_dir: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface_with_ri/session
+
+gt_pcd: reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025_sampled_100_density.pcd
+
+# GT PCD on disk is in model frame (CloudCompare sampled from OBJ without export transform).
+# Set gt_in_survey: true only if your PCD was exported already in survey coordinates.
+# gt_to_survey: reference_data/12_09_2025_Beckholmen_GT_survey_point/cc_transform.txt
+gt_in_survey: true
+
+# odom -> survey transform file.
+odom_survey_file: reference_data/dataset_transforms/beckholmen_surface_with_target_images_fixed_to_survey_transform.txt
+
+gt_mesh: reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025.obj
+
+fov_h_deg: 90.0
+fov_v_deg: 40.0
+min_range: 0.0
+max_range: 15.0
+
+mode: frustum
+pose_stride: 1
+los_epsilon: 0.05
+
+output_dir: scripts/analysis/output/beckholmen_coverage
