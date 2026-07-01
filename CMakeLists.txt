@@ -10,6 +10,7 @@ install(DIRECTORY datasets launch docs configs
 install(PROGRAMS scripts/filtering/angular_range_median_node.py
                   scripts/analysis/compute_gt_sensor_coverage.py
                   scripts/analysis/compute_sensor_distortion.py
+                  scripts/analysis/view_distortion_comparison.py
                   scripts/filtering/angular_range_correction_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
