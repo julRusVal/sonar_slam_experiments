@@ -1,0 +1,21 @@
+# Example config for scripts/extraction/extract_bag_images.py
+#
+# Extracts sensor_msgs/msg/Image messages from a rosbag2 directory and writes:
+#   <output_dir>/manifest.json      — full metadata for round-trip re-insertion
+#   <output_dir>/arrays/*.npy       — decoded numpy arrays for processing
+#   <output_dir>/raw_images/*.bin   — raw image payloads (lossless, optional)
+#   <output_dir>/images/*.png       — preview PNGs (optional)
+
+bag_path: ${SONAR_SLAM_DATA_ROOT}/beckholmen_surface_with_target_images_fixed
+topic: /sonar/depth_image
+output_dir: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface/extracted_depth_images
+
+# Optional
+storage_id: sqlite3
+serialization_format: cdr
+save_raw: true
+save_numpy: true
+save_preview_png: true
+max_messages: 0        # 0 = extract all messages on the topic
+start_offset_sec: 0.0
+duration_sec: 0.0      # 0 = no time limit

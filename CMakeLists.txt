@@ -7,7 +7,8 @@ install(DIRECTORY datasets launch docs configs
   DESTINATION share/${PROJECT_NAME}
 )
 
-install(PROGRAMS scripts/filtering/angular_range_median_node.py
+install(PROGRAMS scripts/extraction/extract_bag_images.py
+                  scripts/filtering/angular_range_median_node.py
                   scripts/analysis/compute_gt_sensor_coverage.py
                   scripts/analysis/compute_sensor_distortion.py
                   scripts/analysis/view_distortion_comparison.py
