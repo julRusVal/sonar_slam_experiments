@@ -1,0 +1,34 @@
+# Sensor distortion analysis — Beckholmen example
+#
+# Usage:
+#   python3 scripts/analysis/compute_sensor_distortion.py \\
+#     --config configs/analysis_distortion_beckholmen.yaml
+
+session_dir: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface_with_ri/session
+
+gt_pcd: reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025_sampled_100_density.pcd
+gt_in_survey: true
+
+odom_survey_file: reference_data/dataset_transforms/beckholmen_surface_with_target_images_fixed_to_survey_transform.txt
+
+gt_mesh: reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025.obj
+mesh_to_survey: reference_data/12_09_2025_Beckholmen_GT_survey_point/cc_transform.txt
+
+sensor:
+  fov_h_deg: 90.0
+  fov_v_deg: 40.0
+  n_bins_h: 256
+  n_bins_v: 64
+  min_range: 0.0
+  max_range: 15.0
+
+gt_source: pcd_visibility
+pose_stride: 5
+export_range_images: true
+preview_png: false
+export_gt_pcd: false
+
+lut_min_count: 3
+lut_smooth_sigma: 1.0
+
+output_dir: scripts/analysis/output/beckholmen_distortion
