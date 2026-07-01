@@ -3,7 +3,7 @@ project(sonar_slam_experiments)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY datasets launch docs configs
+install(DIRECTORY datasets launch docs configs rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

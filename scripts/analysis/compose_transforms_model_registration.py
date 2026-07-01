@@ -171,6 +171,14 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Also print the inverse of the composed transform.",
     )
+    parser.add_argument(
+        "--output-file",
+        "-o",
+        type=str,
+        default=None,
+        help="Path to save the 4x4 transform matrix. "
+             "Default: model_to_odom_transform.txt or model_to_survey_transform.txt.",
+    )
 
     return parser.parse_args()
 
@@ -223,7 +231,7 @@ def main() -> None:
     print(f"\n4x4 homogeneous matrix ({target_frame}_from_model):")
     print(np.round(T_out, prec))
 
-    out_file = "cc_transform.txt"
+    out_file = args.output_file or f"model_to_{target_frame}_transform.txt"
     print(f"Saving to {out_file}")
     np.savetxt(out_file, T_out, fmt="%.15g")
 
