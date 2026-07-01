@@ -7,15 +7,24 @@ modality: [sonar, mocap]
 bag_dir: diving_01
 outputs_dir: ros_output/diving_01
 
+rviz: diving_01.rviz
+
 playback:
   use_sim_time: true
   rate: 1.0
   offset: 0
   tf_static_keep_all: false
 
+topics:
+  mocap_odom: /mocap/saabmarine/odom
+  mocap_pose: /mocap/saabmarine/pose
+  sonar_cloud: /sonar/point_cloud
+  sonar_depth_image: /sonar/depth_image
+  sonar_intensity_image: /sonar/intensity_image
+
 stacks:
   dufomap:
     package: dufomap_ros
     launch: dufomap_launch.py
     args:
-      config: mocap
+      config: saabmarine_mocap

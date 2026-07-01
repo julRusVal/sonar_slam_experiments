@@ -1,0 +1,36 @@
+id: mr_pinchy_2026_06_18
+description: >
+  MoCap tank run (2026-06-18, ~1.8 min) — mr_pinchy BROV with Waterlinked sonar_node
+  point clouds, Mavros IMU, Nucleus DVL, and mocap ground truth.
+platform: rov
+modality: [sonar, imu, dvl, mocap]
+
+bag_dir: rosbag2_2026_06_18-12_19_00
+outputs_dir: ros_output/mr_pinchy_2026_06_18
+
+rviz: mr_pinchy_2026_06_18.rviz
+
+playback:
+  use_sim_time: true
+  rate: 1.0
+  offset: 0
+  tf_static_keep_all: true
+
+topics:
+  imu: /mavros/imu/data
+  dvl_imu: /dvl/imu
+  dvl_velocity: /dvl/velocity
+  dvl_packets: /nucleus_node/bottom_track_packets
+  mocap_odom: /mocap/mr_pinchy/odom
+  mocap_pose: /mocap/mr_pinchy/pose
+  sonar_cloud: /sonar_node/point_cloud
+  sonar_cloud_filtered: /sonar_filter/point_cloud
+  sonar_range_image: /sonar_node/range_image
+  sonar_intensity_image: /sonar_node/intensity_image
+
+stacks:
+  dufomap:
+    package: dufomap_ros
+    launch: dufomap_launch.py
+    args:
+      config: mr_pinchy_2026_06_18

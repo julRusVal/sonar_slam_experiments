@@ -34,7 +34,7 @@ Key topics: `/imu/data`, `/imu/nav_sat_fix`, `/imu/odometry`, `/sonar/point_clou
 |-------|--------|
 | Platform | ROV |
 | Bag | `diving_01` |
-| DUFOMap profile | `config:=mocap` |
+| DUFOMap profile | `config:=saabmarine_mocap` |
 
 **Stacks:** `dufomap` only
 

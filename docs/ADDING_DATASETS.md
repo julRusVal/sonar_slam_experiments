@@ -78,7 +78,7 @@ Only declare stacks you have actually tested for that bag. Omit stacks that do n
 
 ### DUFOMap config (separate repo)
 
-For `stack:=dufomap`, bag paths inside **`dufomap_ros/config/<stem>.yaml`** should match this catalog (`dataset.bag_path` / `dataset.output_path`). Copy `dufomap_ros/config/template.yaml` or an existing profile (e.g. `mocap.yaml` for BROV + URDF), set frames and topics for your bag, then use the same stem in the manifest `args.config`.
+For `stack:=dufomap`, bag paths inside **`dufomap_ros/config/<stem>.yaml`** should match this catalog (`dataset.bag_path` / `dataset.output_path`). Copy `dufomap_ros/config/template.yaml` or an existing profile (e.g. `saabmarine_mocap.yaml` for BROV + URDF), set frames and topics for your bag, then use the same stem in the manifest `args.config`.
 
 ## Step 3 — Document the catalog
 
