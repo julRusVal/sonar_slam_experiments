@@ -7,7 +7,13 @@ install(DIRECTORY datasets launch docs
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS scripts/filtering/angular_range_median_node.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 install(FILES resource/dataset_loader.py
+              resource/angular_range_median.py
+              resource/range_image.py
   DESTINATION share/${PROJECT_NAME}/python
 )
 
