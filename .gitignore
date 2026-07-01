@@ -25,7 +25,8 @@ reference_data/**/*.obj
 reference_data/**/*.mtl
 reference_data/**/*.jpg
 reference_data/**/*.png
-reference_data/dataset_clouds/
+reference_data/dataset_clouds/**
+!reference_data/dataset_clouds/**/*.meta.json
 
 # Optional local scratch at repo root
 data/

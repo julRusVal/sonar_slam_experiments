@@ -1,0 +1,42 @@
+# Expected local reference assets (large files are gitignored; paths relative to package root).
+# Validate: python3 scripts/analysis/check_reference_data.py
+
+version: 1
+
+sites:
+  beckholmen_gt:
+    description: Beckholmen drydock ground-truth mesh and sampled PCD
+    base: reference_data/12_09_2025_Beckholmen_GT_survey_point
+    required:
+      - path: 12_09_2025_sampled_100_density.pcd
+        role: gt_pcd
+        approx_mb: 5
+      - path: 12_09_2025.obj
+        role: gt_mesh
+        approx_mb: 12
+    optional:
+      - path: 8759eb769af356726a7adc45c3d4ce4f.jpg
+        role: site_photo
+    tracked_in_git:
+      - geo_reference.json
+      - survey_point.json
+      - cc_transform.txt
+
+dataset_transforms:
+  description: Odom/world poses and model-to-survey chains (tracked in git)
+  base: reference_data/dataset_transforms
+  required:
+    - path: beckholmen_surface_with_target_images_fixed_transform.json
+      role: odom_world_pose
+    - path: beckholmen_surface_with_target_images_fixed_to_survey_transform.txt
+      role: odom_to_survey_4x4
+
+dataset_clouds:
+  description: Aligned map PCDs for map-vs-GT comparison (gitignored)
+  base: reference_data/dataset_clouds
+  optional:
+    - path: beckholment_usv_fixed/final_filtered_static_survey.pcd
+      role: aligned_map_pcd
+      approx_mb: 50
+    - path: beckholment_usv_fixed/final_filtered_static_survey.meta.json
+      role: map_metadata
