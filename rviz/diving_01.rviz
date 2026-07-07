@@ -6,12 +6,10 @@ Panels:
       Expanded:
         - /TF1/Frames1
         - /TF1/Tree1
-        - /saabmarine_mocap_odom1
         - /saabmarine_mocap_odom1/Topic1
-        - /dufomap_global_static1
         - /sonar_median1
       Splitter Ratio: 0.5
-    Tree Height: 224
+    Tree Height: 292
   - Class: rviz_common/Selection
     Name: Selection
   - Class: rviz_common/Tool Properties
@@ -29,7 +27,7 @@ Panels:
     Experimental: false
     Name: Time
     SyncMode: 0
-    SyncSource: sonar_raw
+    SyncSource: sonar_median
 Visualization Manager:
   Class: ""
   Displays:
@@ -122,15 +120,8 @@ Visualization Manager:
           tank_local:
             tank_base:
               mocap:
-                hula/base_link:
-                  {}
                 mocap_enu:
                   {}
-                saabmarine/base_link:
-                  saabmarine/dvl_frame:
-                    {}
-                  saabmarine/sonar_link:
-                    {}
                 sonar:
                   {}
       Update Interval: 0
@@ -214,7 +205,7 @@ Visualization Manager:
           Scale: 1
           Value: false
         Value: false
-      Enabled: true
+      Enabled: false
       Keep: 200
       Name: saabmarine_mocap_odom
       Position Tolerance: 0.25
@@ -235,7 +226,7 @@ Visualization Manager:
         History Policy: Keep Last
         Reliability Policy: Reliable
         Value: /mocap/saabmarine/odom
-      Value: true
+      Value: false
     - Angle Tolerance: 0.10000000149011612
       Class: rviz_default_plugins/Odometry
       Covariance:
@@ -278,7 +269,7 @@ Visualization Manager:
     - Alpha: 1
       Autocompute Intensity Bounds: true
       Autocompute Value Bounds:
-        Max Value: 3.231654644012451
+        Max Value: 3.255450487136841
         Min Value: 0.61164391040802
         Value: true
       Axis: Z
@@ -390,8 +381,7 @@ Visualization Manager:
         Value: /brov2heavy_description
       Enabled: true
       Links:
-        All Links Enabled:
-          {}
+        All Links Enabled: true
         Expand Joint Details: false
         Expand Link Details: false
         Expand Tree: false
@@ -400,6 +390,7 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         saabmarine/dvl_frame:
           Alpha: 1
           Show Axes: false
@@ -429,8 +420,7 @@ Visualization Manager:
         Value: /watertank_description
       Enabled: true
       Links:
-        All Links Enabled:
-          {}
+        All Links Enabled: true
         Expand Joint Details: false
         Expand Link Details: false
         Expand Tree: false
@@ -439,6 +429,7 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
       Mass Properties:
         Inertia: false
         Mass: false
@@ -553,7 +544,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 12.02778434753418
+      Distance: 12.3822660446167
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -568,10 +559,10 @@ Visualization Manager:
       Invert Z Axis: true
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.32479584217071533
+      Pitch: 0.7697962522506714
       Target Frame: saabmarine/sonar_link
       Value: Orbit (rviz_default_plugins)
-      Yaw: 2.765238046646118
+      Yaw: 4.6920576095581055
     Saved: ~
 Window Geometry:
   Displays:
@@ -579,7 +570,7 @@ Window Geometry:
   Height: 2055
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd0000000100000000000003d7000007b1fc0200000007fb0000001600640065007000740068005f0069006d006100670065010000003b000002e20000002800fffffffb0000001e0069006e00740065006e0073006900740079005f0069006d00610067006501000003230000005c0000002800fffffffb000000100044006900730070006c00610079007301000003850000011b000000c700fffffffb0000001200530065006c0065006300740069006f006e01000004a6000000920000005c00fffffffb0000001e0054006f006f006c002000500072006f0070006500720074006900650073010000053e000000a90000005c00fffffffb0000000a0056006900650077007301000005ed00000170000000a000fffffffb0000000800540069006d00650100000763000000890000003700ffffff00000b17000007b100000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  QMainWindow State: 000000ff00000000fd0000000100000000000003d7000007b1fc020000000afb0000001600640065007000740068005f0069006d006100670065010000003b000001af0000002800fffffffb0000001e0069006e00740065006e0073006900740079005f0069006d00610067006501000001f0000001a10000002800fffffffb0000001e0069006e00740065006e0073006900740079005f0069006d0061006700650100000282000000480000000000000000fb000000100044006900730070006c00610079007301000003970000015f000000c700fffffffb0000001200530065006c0065006300740069006f006e01000004fc000000820000005c00fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000584000000960000005c00fffffffb0000000a00560069006500770073010000062000000147000000a000fffffffb0000001600640065007000740068005f0069006d00610067006501000004ca000001360000000000000000fb0000000800540069006d0065010000076d0000007f0000003700fffffffb0000001600720061006e00670065005f0069006d00610067006501000007d600000016000000000000000000000b17000007b100000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:
@@ -589,8 +580,8 @@ Window Geometry:
   Views:
     collapsed: false
   Width: 3828
-  X: 0
-  Y: 0
+  X: 12
+  Y: 54
   depth_image:
     collapsed: false
   intensity_image:
