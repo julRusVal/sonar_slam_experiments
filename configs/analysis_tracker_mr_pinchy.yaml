@@ -1,0 +1,24 @@
+# Tracker analysis — mr_pinchy mocap run
+run_dir: "${SONAR_SLAM_DATA_ROOT}/ros_output/mr_pinchy_mocap"
+output_dir: scripts/analysis/output/mr_pinchy_mocap_tracker
+run_metrics_csv: "${SONAR_SLAM_DATA_ROOT}/ros_output/mr_pinchy_mocap/run_metrics_scans.csv"
+plotly_html: scripts/analysis/output/mr_pinchy_mocap_tracker/tracker_3d.html
+
+# Interactive Plotly 3D (scripts/analysis/plot_tracker_plotly.py)
+plotly:
+  min_detections: 15
+  min_duration_sec: 2.0
+  top_k: 5
+  rank_by: duration          # detections | duration | total_points | max_point_count
+  bbox_stride: 15               # wireframe every N detections per track; 0 = off
+  bbox_largest_per_frame: false  # true = only largest cluster per frame gets a bbox
+  color_by_time: true          # color centroids/bboxes by time; shows colorbar
+  time_colorscale: Viridis     # Plotly colorscale when color_by_time is true
+  colorbar_rescale: view       # view | visible_tracks | all
+  paper_export: true           # export-safe layout (no in-plot legend)
+  figure_width: 900
+  figure_height: 700
+  export_scale: 4              # PNG scale multiplier (4 => 3600x2800 px at defaults)
+  # export_width: 3600          # optional explicit PNG width (overrides scale)
+  # export_height: 2800
+  include_track_ids: [2]    # optional allow-list
