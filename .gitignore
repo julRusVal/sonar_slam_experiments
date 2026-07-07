@@ -29,3 +29,4 @@ reference_data/dataset_clouds/
 
 # Optional local scratch at repo root
 data/
+*.log
