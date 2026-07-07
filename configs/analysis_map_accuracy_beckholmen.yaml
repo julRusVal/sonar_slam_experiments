@@ -1,0 +1,91 @@
+# Map accuracy analysis — Beckholmen DUFOMap ablation
+#
+# Usage:
+#   python3 scripts/analysis/compute_map_accuracy.py \
+#     --config configs/analysis_map_accuracy_beckholmen.yaml
+#
+# Prerequisite: run coverage analysis to produce gt_covered_frustum.pcd
+#   python3 scripts/analysis/compute_gt_sensor_coverage.py \
+#     --config configs/analysis_coverage_beckholmen.yaml --mode frustum
+
+output_dir: scripts/analysis/output/beckholmen_map_accuracy
+seed: 42
+
+# --- Reference ---
+gt_pcd: reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025_sampled_100_density.pcd
+gt_in_survey: true
+
+# Optional: precomputed GT mesh in survey frame for C2M (see prepare_gt_mesh_survey.py).
+# Omit to skip C2M; M3C2 and C2C still run.
+gt_mesh_survey: reference_data/12_09_2025_Beckholmen_GT_survey_point/beckholmen_gt_survey_15k.ply
+
+# Covered GT from prior coverage run (metrics computed for full_gt and covered_gt)
+coverage_output_dir: scripts/analysis/output/beckholmen_coverage
+covered_gt_pcd: gt_covered_frustum.pcd
+
+# Shared odom -> survey for map clouds (override per variant if needed)
+odom_survey_file: reference_data/dataset_transforms/beckholmen_surface_with_target_images_fixed_to_survey_transform.txt
+
+# --- Optional fine alignment (CloudCompare parity) ---
+registration:
+  enabled: false
+  method: point_to_plane
+  max_correspondence_m: 0.5
+  max_iterations: 50
+  voxel_downsample_m: 0.05
+
+# --- Metrics ---
+metrics:
+  map_stride: 25
+  map_max_points: 200000
+  m3c2:
+    backend: m3c2               # m3c2 | cloudcompare
+    cyl_radius: 0.15
+    normal_radii: [0.05, 0.10, 0.15]
+    max_distance: 2.0
+    corepoint_stride: 5        # denser M3C2 corepoints (was 20)
+  c2c:
+    backend: open3d              # open3d | py4dgeo
+    max_distance: 2.0
+    correspondence_filter: none
+    bidirectional: true
+    corepoint_stride: 5        # denser C2C samples (was 20)
+  c2m:
+    backend: open3d             # open3d | trimesh
+    max_distance: 2.0
+    signed: true
+    point_stride: 5
+    # mesh decimation is done at bake time (prepare_gt_mesh_survey.py)
+
+# --- Ablation variants (DUFOMap outputs in odom frame) ---
+variants:
+  - name: filtered_static
+    pcd: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface_with_ri/final_filtered_static.pcd
+    source_frame: odom
+  - name: filtered_complete
+    pcd: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface_with_ri/final_filtered_Complete.pcd
+    source_frame: odom
+  - name: raw_complete
+    pcd: ${SONAR_SLAM_DATA_ROOT}/ros_output/beckholmen_surface_with_ri/final_raw_Complete.pcd
+    source_frame: odom
+
+# --- Plotly ---
+plotly:
+  viz_stride: 1                 # backdrop subsample (1 = use all saved scene points)
+  scene_stride: 2               # scene.npz export stride from full GT/map
+  scene_max_points: 50000
+  metric_max_points: 100000     # cap for distance-colored layers (no extra stride)
+  colorscale: RdBu
+  max_points: 500000
+  export_distance_pcd: true     # writes m3c2_colored.pcd, c2c_gt_colored.pcd, c2c_map_colored.pcd
+  figure_width: 1200
+  figure_height: 800
+
+# --- Publication table export (publication_table.md / .tex / publication_metrics.csv) ---
+publication:
+  title: "Beckholmen map accuracy (DUFOMap ablation)"
+  primary_gt_region: covered_gt   # sensor-frustum GT subset; full_gt in secondary table
+  variant_labels:
+    filtered_static: "Filtered, static"
+    filtered_complete: "Filtered, complete"
+    raw_complete: "Raw, complete"
