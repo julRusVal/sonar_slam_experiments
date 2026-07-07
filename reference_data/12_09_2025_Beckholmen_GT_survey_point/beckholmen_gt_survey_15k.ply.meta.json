@@ -1,0 +1,10 @@
+{
+  "coordinate_frame": "survey",
+  "source_mesh": "/root/asv_ws/src/sonar_slam_experiments/reference_data/12_09_2025_Beckholmen_GT_survey_point/12_09_2025.obj",
+  "mesh_to_survey": "/root/asv_ws/src/sonar_slam_experiments/reference_data/12_09_2025_Beckholmen_GT_survey_point/cc_transform.txt",
+  "max_faces": 15000,
+  "vertices": 60746,
+  "faces": 16449,
+  "output": "/root/asv_ws/src/sonar_slam_experiments/reference_data/12_09_2025_Beckholmen_GT_survey_point/beckholmen_gt_survey_15k.ply",
+  "created_at": "2026-07-04T18:15:13.397308+00:00"
+}

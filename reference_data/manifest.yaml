@@ -17,10 +17,15 @@ sites:
     optional:
       - path: 8759eb769af356726a7adc45c3d4ce4f.jpg
         role: site_photo
+    optional:
+      - path: beckholmen_gt_survey_15k.ply
+        role: gt_mesh_survey
+        approx_mb: 1
     tracked_in_git:
       - geo_reference.json
       - survey_point.json
       - cc_transform.txt
+      - beckholmen_gt_survey_15k.ply.meta.json
 
 dataset_transforms:
   description: Odom/world poses and model-to-survey chains (tracked in git)
